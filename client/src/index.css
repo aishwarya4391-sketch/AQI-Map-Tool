@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #F9FAFB;
+}
+
+/* Custom scrollbar for route list */
+.route-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.route-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.route-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.route-list::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
