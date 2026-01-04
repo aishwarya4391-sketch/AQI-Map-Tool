@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { sendChatMessage } from '../utils/api';
 
 const dummyResponses = [
   "Based on current air quality data, I recommend taking the Janpath route. It has 35% lower PM2.5 levels due to tree coverage.",
@@ -8,7 +9,7 @@ const dummyResponses = [
   "The Barakhamba Road route passes through ITO junction, one of Delhi's most polluted intersections. I'd suggest avoiding it.",
 ];
 
-export default function ChatPanel({ isOpen, onToggle }) {
+export default function ChatPanel({ isOpen, onToggle, context = {} }) {
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -17,26 +18,53 @@ export default function ChatPanel({ isOpen, onToggle }) {
     },
   ]);
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef(null);
 
-  const handleSend = () => {
-    if (!input.trim()) return;
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
 
-    // Add user message
+  const handleSend = async () => {
+    if (!input.trim() || isLoading) return;
+
     const userMessage = {
       id: Date.now(),
       type: 'user',
       text: input,
     };
 
-    // Add dummy bot response
-    const botMessage = {
-      id: Date.now() + 1,
-      type: 'bot',
-      text: dummyResponses[Math.floor(Math.random() * dummyResponses.length)],
-    };
-
-    setMessages((prev) => [...prev, userMessage, botMessage]);
+    setMessages((prev) => [...prev, userMessage]);
     setInput('');
+    setIsLoading(true);
+
+    try {
+      // Try to use real API
+      const response = await sendChatMessage(input, context);
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          type: 'bot',
+          text: response,
+        },
+      ]);
+    } catch (err) {
+      console.warn('Chat API failed, using fallback:', err);
+      // Fallback to dummy responses
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          type: 'bot',
+          text: dummyResponses[Math.floor(Math.random() * dummyResponses.length)],
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleKeyPress = (e) => {
@@ -88,6 +116,18 @@ export default function ChatPanel({ isOpen, onToggle }) {
                 </div>
               </div>
             ))}
+            {isLoading && (
+              <div className="flex justify-start">
+                <div className="bg-gray-100 text-gray-700 rounded-lg rounded-bl-none px-4 py-2 text-sm">
+                  <span className="flex items-center gap-1">
+                    <span className="animate-bounce">.</span>
+                    <span className="animate-bounce" style={{ animationDelay: '0.1s' }}>.</span>
+                    <span className="animate-bounce" style={{ animationDelay: '0.2s' }}>.</span>
+                  </span>
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
           </div>
 
           {/* Input */}
@@ -99,11 +139,12 @@ export default function ChatPanel({ isOpen, onToggle }) {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder="Ask about air quality..."
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                disabled={isLoading}
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none disabled:bg-gray-50"
               />
               <button
                 onClick={handleSend}
-                disabled={!input.trim()}
+                disabled={!input.trim() || isLoading}
                 className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

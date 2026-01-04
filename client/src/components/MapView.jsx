@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import { GoogleMap, useJsApiLoader, Polyline, Marker } from '@react-google-maps/api';
-import { mapCenter, mapZoom } from '../data/dummyRoutes';
+import { mapCenter as defaultMapCenter, mapZoom } from '../data/dummyRoutes';
 
 const containerStyle = {
   width: '100%',
@@ -40,6 +40,48 @@ export default function MapView({ routes, selectedRouteId, onRouteSelect }) {
   const onUnmount = useCallback(() => {
     setMap(null);
   }, []);
+
+  // Calculate center from routes if available
+  const mapCenter = useMemo(() => {
+    if (routes.length > 0 && routes[0]?.coordinates?.length > 0) {
+      const firstCoord = routes[0].coordinates[0];
+      return { lat: firstCoord.lat, lng: firstCoord.lng };
+    }
+    // Fallback: check for startLocation
+    if (routes.length > 0 && routes[0]?.startLocation) {
+      return routes[0].startLocation;
+    }
+    return defaultMapCenter;
+  }, [routes]);
+
+  // Fit bounds when routes change
+  useEffect(() => {
+    if (!map || routes.length === 0) return;
+
+    // Check if any route has coordinates
+    const hasCoordinates = routes.some(
+      (route) => route.coordinates && route.coordinates.length > 0
+    );
+
+    if (hasCoordinates) {
+      const bounds = new window.google.maps.LatLngBounds();
+
+      routes.forEach((route) => {
+        if (route.coordinates && route.coordinates.length > 0) {
+          route.coordinates.forEach((coord) => {
+            if (coord && typeof coord.lat === 'number' && typeof coord.lng === 'number') {
+              bounds.extend(coord);
+            }
+          });
+        }
+      });
+
+      // Only fit bounds if we have valid points
+      if (!bounds.isEmpty()) {
+        map.fitBounds(bounds, { padding: 50 });
+      }
+    }
+  }, [map, routes]);
 
   // Show placeholder if no API key
   if (!apiKey) {
@@ -99,9 +141,10 @@ export default function MapView({ routes, selectedRouteId, onRouteSelect }) {
     );
   }
 
-  const selectedRoute = routes.find((r) => r.id === selectedRouteId);
-  const origin = routes[0]?.coordinates[0];
-  const destination = routes[0]?.coordinates[routes[0].coordinates.length - 1];
+  // Get origin and destination from routes
+  const firstRoute = routes[0];
+  const origin = firstRoute?.startLocation || firstRoute?.coordinates?.[0];
+  const destination = firstRoute?.endLocation || firstRoute?.coordinates?.[firstRoute?.coordinates?.length - 1];
 
   return (
     <GoogleMap
@@ -112,23 +155,33 @@ export default function MapView({ routes, selectedRouteId, onRouteSelect }) {
       onUnmount={onUnmount}
       options={mapOptions}
     >
-      {/* Draw all routes */}
-      {routes.map((route) => (
-        <Polyline
-          key={route.id}
-          path={route.coordinates}
-          options={{
-            strokeColor: route.color,
-            strokeOpacity: selectedRouteId === route.id ? 1 : 0.4,
-            strokeWeight: selectedRouteId === route.id ? 6 : 4,
-            zIndex: selectedRouteId === route.id ? 10 : 1,
-          }}
-          onClick={() => onRouteSelect(route.id)}
-        />
-      ))}
+      {/* Draw all routes - render polylines with valid coordinates */}
+      {routes.map((route) => {
+        // Skip routes without valid coordinates
+        if (!route.coordinates || route.coordinates.length < 2) {
+          return null;
+        }
+
+        const isSelected = selectedRouteId === route.id;
+
+        return (
+          <Polyline
+            key={route.id}
+            path={route.coordinates}
+            options={{
+              strokeColor: route.color || '#3B82F6',
+              strokeOpacity: isSelected ? 1 : 0.5,
+              strokeWeight: isSelected ? 6 : 4,
+              zIndex: isSelected ? 10 : 1,
+              clickable: true,
+            }}
+            onClick={() => onRouteSelect(route.id)}
+          />
+        );
+      })}
 
       {/* Origin Marker */}
-      {origin && (
+      {origin && origin.lat && origin.lng && (
         <Marker
           position={origin}
           icon={{
@@ -143,7 +196,7 @@ export default function MapView({ routes, selectedRouteId, onRouteSelect }) {
       )}
 
       {/* Destination Marker */}
-      {destination && (
+      {destination && destination.lat && destination.lng && (
         <Marker
           position={destination}
           icon={{

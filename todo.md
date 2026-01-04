@@ -62,51 +62,66 @@
 # Milestone 2: Connect APIs
 
 ## Backend Setup
-- [ ] Create `server/` directory structure
-- [ ] Initialize Express.js project
-- [ ] Set up CORS and environment variables
-- [ ] Create `.env` with API keys (Google, OpenWeatherMap, Claude)
+- [x] Create `server/` directory structure
+- [x] Initialize Express.js project
+- [x] Set up CORS and environment variables
+- [x] Create `.env` with API keys (Google, OpenWeatherMap, Claude)
 
 ## Google Places Autocomplete
-- [ ] Create `/api/places/autocomplete` endpoint
-- [ ] Integrate Places API in SearchBar component
-- [ ] Add debounced search suggestions dropdown
+- [x] Create `/api/places/autocomplete` endpoint
+- [x] Integrate Places API in SearchBar component
+- [x] Add debounced search suggestions dropdown
 
 ## Google Directions API
-- [ ] Create `/api/routes` endpoint
-- [ ] Request multiple route alternatives (`alternatives=true`)
-- [ ] Parse and return route polylines, distance, duration
-- [ ] Support transport modes (driving, walking, bicycling)
+- [x] Create `/api/routes` endpoint
+- [x] Request multiple route alternatives (`alternatives=true`)
+- [x] Parse and return route polylines, distance, duration
+- [x] Support transport modes (driving, walking, bicycling)
 
 ## OpenWeatherMap Air Pollution API
-- [ ] Create `/api/air-quality` endpoint
-- [ ] Implement route sampling (get coordinates every 500m)
-- [ ] Query AQI at each sample point
-- [ ] Calculate average AQI per route
-- [ ] Return detailed pollutant data (PM2.5, NO2, O3, CO)
+- [x] Create `/api/air-quality` endpoint
+- [x] Implement route sampling (get coordinates every 500m)
+- [x] Query AQI at each sample point
+- [x] Calculate average AQI per route
+- [x] Return detailed pollutant data (PM2.5, NO2, O3, CO)
 
 ## Route Scoring & Ranking
-- [ ] Create scoring algorithm based on AQI
-- [ ] Rank routes by health score (lowest AQI = healthiest)
-- [ ] Return sorted routes with health rankings
+- [x] Create scoring algorithm based on AQI
+- [x] Rank routes by health score (lowest AQI = healthiest)
+- [x] Return sorted routes with health rankings
 
 ## Claude API Integration
-- [ ] Create `/api/explain` endpoint for route explanations
-- [ ] Create `/api/chat` endpoint for ChatPanel
-- [ ] Implement system prompts from `prompt.md`
-- [ ] Connect ChatPanel to live Claude responses
+- [x] Create `/api/explain` endpoint for route explanations
+- [x] Create `/api/chat` endpoint for ChatPanel
+- [x] Implement system prompts from `prompt.md`
+- [x] Connect ChatPanel to live Claude responses
 
 ## Frontend Integration
-- [ ] Update SearchBar to use Places Autocomplete
-- [ ] Update App.jsx to fetch real routes on search
-- [ ] Update MapView to display API route polylines
-- [ ] Update RouteCard with real AQI data
-- [ ] Connect ChatPanel to `/api/chat` endpoint
-- [ ] Add loading states during API calls
-- [ ] Add error handling for failed requests
+- [x] Update SearchBar to use Places Autocomplete
+- [x] Update App.jsx to fetch real routes on search
+- [x] Update MapView to display API route polylines
+- [x] Update RouteCard with real AQI data
+- [x] Connect ChatPanel to `/api/chat` endpoint
+- [x] Add loading states during API calls
+- [x] Add error handling for failed requests
 
 ## Testing
-- [ ] Test full flow: search -> routes -> AQI -> display
-- [ ] Test Claude explanations appear on route cards
-- [ ] Test chat responses are contextual
-- [ ] Verify all transport modes work correctly
+- [x] Test full flow: search -> routes -> AQI -> display
+- [x] Test Claude explanations appear on route cards
+- [x] Test chat responses are contextual
+- [x] Verify all transport modes work correctly
+
+---
+
+# Milestone 3: Polish & Deploy
+
+## Polish
+- [x] Add route details modal (pollution breakdown)
+- [x] Optimize API calls (caching, debouncing)
+- [x] Write basic tests
+
+## Deploy
+- [x] Create Vercel configuration for frontend
+- [x] Create Render/Railway configuration for backend
+- [ ] Deploy frontend (Vercel) - requires manual deployment
+- [ ] Deploy backend (Railway/Render) - requires manual deployment

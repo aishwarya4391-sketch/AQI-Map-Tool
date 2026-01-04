@@ -15,6 +15,7 @@ export const dummyRoutes = [
     isHealthiest: true,
     color: "#22C55E",
     explanation: "This route passes through Janpath with tree-lined streets, avoiding the heavy traffic of Barakhamba Road. Lower PM2.5 exposure due to green cover.",
+    pollutants: { pm25: 32, pm10: 58, no2: 28, o3: 45 },
     coordinates: [
       { lat: 28.6315, lng: 77.2167 },
       { lat: 28.6290, lng: 77.2190 },
@@ -42,6 +43,7 @@ export const dummyRoutes = [
     isHealthiest: false,
     color: "#EAB308",
     explanation: "This route goes through Kasturba Gandhi Marg, a busy commercial area with moderate traffic. Higher pollution near Mandi House junction.",
+    pollutants: { pm25: 52, pm10: 85, no2: 42, o3: 58 },
     coordinates: [
       { lat: 28.6315, lng: 77.2167 },
       { lat: 28.6300, lng: 77.2250 },
@@ -69,6 +71,7 @@ export const dummyRoutes = [
     isHealthiest: false,
     color: "#EF4444",
     explanation: "This route passes through the congested Barakhamba Road and ITO junction - one of Delhi's most polluted intersections with heavy diesel traffic.",
+    pollutants: { pm25: 78, pm10: 120, no2: 65, o3: 72 },
     coordinates: [
       { lat: 28.6315, lng: 77.2167 },
       { lat: 28.6350, lng: 77.2200 },

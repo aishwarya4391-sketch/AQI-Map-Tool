@@ -1,7 +1,7 @@
 import React from 'react';
 import AQIBadge from './AQIBadge';
 
-export default function RouteCard({ route, isSelected, onSelect }) {
+export default function RouteCard({ route, isSelected, onSelect, onViewDetails }) {
   return (
     <div
       onClick={() => onSelect(route.id)}
@@ -55,19 +55,33 @@ export default function RouteCard({ route, isSelected, onSelect }) {
         <span className="text-xs text-gray-500">{route.aqiCategory}</span>
       </div>
 
-      {/* Explanation (shown when selected) */}
+      {/* Explanation and View Details (shown when selected) */}
       {isSelected && (
         <div className="mt-3 pt-3 border-t border-gray-100">
-          <p className="text-xs text-gray-600 leading-relaxed">
+          <p className="text-xs text-gray-600 leading-relaxed mb-3">
             {route.explanation}
           </p>
+          {onViewDetails && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onViewDetails(route);
+              }}
+              className="w-full text-sm text-primary hover:text-blue-700 font-medium py-1.5 border border-primary/30 hover:border-primary/50 rounded-lg transition-colors flex items-center justify-center gap-1"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              View Pollution Details
+            </button>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-export function RouteList({ routes, selectedRouteId, onSelectRoute }) {
+export function RouteList({ routes, selectedRouteId, onSelectRoute, onViewDetails }) {
   return (
     <div className="space-y-3 route-list overflow-y-auto max-h-[calc(100vh-280px)] pr-2">
       {routes.map((route) => (
@@ -76,6 +90,7 @@ export function RouteList({ routes, selectedRouteId, onSelectRoute }) {
           route={route}
           isSelected={selectedRouteId === route.id}
           onSelect={onSelectRoute}
+          onViewDetails={onViewDetails}
         />
       ))}
     </div>
